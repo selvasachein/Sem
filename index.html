@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Examination Schedule</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(-45deg,
+        #FF0000, #FFD700, #FF0000, #FFD700);
+    background-size: 400% 400%;
+    animation: gradientAnimation 15s ease infinite;
+}
+
+@keyframes gradientAnimation {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    color: white;
+    background: rgba(0,0,0,.35);
+    backdrop-filter: blur(12px);
+}
+
+h1 {
+    font-size: 32px;
+}
+
+header p {
+    margin-top: 8px;
+}
+
+.container {
+    width: 95%;
+    max-width: 1600px;
+    margin: 25px auto;
+}
+
+.glass {
+    background: rgba(255,255,255,.18);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.25);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input, select, button {
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+input {
+    flex: 1;
+    min-width: 200px;
+}
+
+select {
+    min-width: 150px;
+}
+
+button {
+    cursor: pointer;
+    background: #b71c1c;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #d32f2f;
+}
+
+#status {
+    margin: 10px 0 15px;
+    font-size: 14px;
+    color: white;
+    font-weight: bold;
+}
+
+#details {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    display: none;
+}
+
+.table-container {
+    overflow: auto;
+    max-height: 650px;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    min-width: 750px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background: #b71c1c;
+    color: white;
+    cursor: pointer;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    white-space: nowrap;
+}
+
+tr:hover {
+    background: #fff8e1;
+}
+
+tbody tr {
+    cursor: pointer;
+}
+
+.session {
+    font-weight: bold;
+    text-align: center;
+}
+
+footer {
+    margin-top: 20px;
+    text-align: center;
+    padding: 15px;
+    color: white;
+    background: rgba(0,0,0,.35);
+}
+
+@media(max-width:600px) {
+    h1 {
+        font-size: 23px;
+    }
+
+    .glass {
+        padding: 12px;
+    }
+
+    #details {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>STUDENT EXAMINATION SCHEDULE</h1>
+    <p>Examination Details • December 2026 – January 2027</p>
+</header>
+
+<div class="container">
+<div class="glass">
+
+    <div class="controls">
+        <select id="searchField"></select>
+
+        <input type="text"
+            id="searchInput"
+            placeholder="Search student, date, subject or code..."
+            oninput="filterData()">
+
+        <button onclick="resetSearch()">Reset</button>
+    </div>
+
+    <div id="status"></div>
+
+    <div id="details">
+        <strong>Examination Details</strong>
+        <div id="detailContent"></div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr id="tableHeader"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+</div>
+</div>
+
+<footer>
+    © 2026 Dr.R.Selvakumar
+</footer>
+
+<script>
+
+const columns = [
+    "STUDENT NAME",
+    "DATE",
+    "SESSION",
+    "COURSE CODE",
+    "SUBJECT"
+];
+
+const facultyData = [
+    {
+        "STUDENT NAME":"LOSHINI R P",
+        "DATE":"22.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI407",
+        "SUBJECT":"Parallel Computing Architecture"
+    },
+    {
+        "STUDENT NAME":"LOSHINI R P",
+        "DATE":"26.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19CS408",
+        "SUBJECT":"Software Engineering"
+    },
+    {
+        "STUDENT NAME":"LOSHINI R P",
+        "DATE":"04.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI406",
+        "SUBJECT":"Digital Image Processing Techniques"
+    },
+    {
+        "STUDENT NAME":"LOSHINI R P",
+        "DATE":"06.01.27",
+        "SESSION":"AN",
+        "COURSE CODE":"19MA222",
+        "SUBJECT":"Probability and Queueing Models"
+    },
+    {
+        "STUDENT NAME":"LOSHINI R P",
+        "DATE":"08.01.27",
+        "SESSION":"AN",
+        "COURSE CODE":"19EE309",
+        "SUBJECT":"Programming Microcontrollers"
+    },
+    {
+        "STUDENT NAME":"SAMRITHA G",
+        "DATE":"26.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI533",
+        "SUBJECT":"Introduction to Robotics"
+    },
+    {
+        "STUDENT NAME":"SAMRITHA G",
+        "DATE":"28.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI407",
+        "SUBJECT":"Parallel Computing Architecture"
+    },
+    {
+        "STUDENT NAME":"SAMRITHA G",
+        "DATE":"06.01.27",
+        "SESSION":"AN",
+        "COURSE CODE":"19MA211",
+        "SUBJECT":"Statistics and Numerical Methods"
+    },
+    {
+        "STUDENT NAME":"SAMRITHA G",
+        "DATE":"08.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19CS408",
+        "SUBJECT":"Software Engineering"
+    },
+    {
+        "STUDENT NAME":"BUSHP IKA C".replace(" ", ""),
+        "DATE":"26.12.26",
+        "SESSION":"AN",
+        "COURSE CODE":"19MA211",
+        "SUBJECT":"Statistics and Numerical Methods"
+    },
+    {
+        "STUDENT NAME":"BUSHPIKA C",
+        "DATE":"28.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI303",
+        "SUBJECT":"Engineering Mechanics and Product Development"
+    },
+    {
+        "STUDENT NAME":"BUSHPIKA C",
+        "DATE":"04.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI406",
+        "SUBJECT":"Digital Image Processing Techniques"
+    },
+    {
+        "STUDENT NAME":"BUSHPIKA C",
+        "DATE":"06.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19EE305",
+        "SUBJECT":"Basic Electrical, Electronics and Measurement Engineering"
+    },
+    {
+        "STUDENT NAME":"BUSHPIKA C",
+        "DATE":"08.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19CS408",
+        "SUBJECT":"Software Engineering"
+    },
+    {
+        "STUDENT NAME":"NAVASRI B",
+        "DATE":"26.12.26",
+        "SESSION":"AN",
+        "COURSE CODE":"19MA211",
+        "SUBJECT":"Statistics and Numerical Methods"
+    },
+    {
+        "STUDENT NAME":"NAVASRI B",
+        "DATE":"28.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI407",
+        "SUBJECT":"Parallel Computing Architecture"
+    },
+    {
+        "STUDENT NAME":"NAVASRI B",
+        "DATE":"31.12.26",
+        "SESSION":"FN",
+        "COURSE CODE":"19CS305",
+        "SUBJECT":"Computer Architecture"
+    },
+    {
+        "STUDENT NAME":"NAVASRI B",
+        "DATE":"04.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19AI406",
+        "SUBJECT":"Digital Image Processing Techniques"
+    },
+    {
+        "STUDENT NAME":"NAVASRI B",
+        "DATE":"08.01.27",
+        "SESSION":"FN",
+        "COURSE CODE":"19CS408",
+        "SUBJECT":"Software Engineering"
+    },
+    {
+        "STUDENT NAME":"NAVASRI B",
+        "DATE":"21.12.26",
+        "SESSION":"AN",
+        "COURSE CODE":"19AI301",
+        "SUBJECT":"Python Programming"
+    }
+];
+
+let filteredData = [...facultyData];
+
+const searchField = document.getElementById("searchField");
+const tableHeader = document.getElementById("tableHeader");
+
+function initializeTable() {
+
+    columns.forEach((col, index) => {
+
+        const option = document.createElement("option");
+        option.value = col;
+        option.textContent = col;
+        searchField.appendChild(option);
+
+        const th = document.createElement("th");
+        th.textContent = col;
+        th.onclick = () => sortTable(col);
+        tableHeader.appendChild(th);
+
+    });
+
+    renderTable();
+
+    document.getElementById("status").textContent =
+        "Total Examination Records: " + facultyData.length;
+}
+
+function renderTable() {
+
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    filteredData.forEach((row, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.onclick = () => showDetails(index);
+
+        columns.forEach(col => {
+
+            const td = document.createElement("td");
+            td.textContent = row[col];
+
+            if (col === "SESSION") {
+                td.className = "session";
+            }
+
+            tr.appendChild(td);
+
+        });
+
+        tbody.appendChild(tr);
+
+    });
+
+}
+
+function showDetails(index) {
+
+    const record = filteredData[index];
+
+    const details = document.getElementById("details");
+    const content = document.getElementById("detailContent");
+
+    content.innerHTML = "";
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.marginTop = "15px";
+
+    columns.forEach(col => {
+
+        const tr = document.createElement("tr");
+
+        const th = document.createElement("th");
+        th.textContent = col;
+        th.style.position = "static";
+        th.style.width = "30%";
+
+        const td = document.createElement("td");
+        td.textContent = record[col];
+
+        tr.appendChild(th);
+        tr.appendChild(td);
+
+        table.appendChild(tr);
+
+    });
+
+    content.appendChild(table);
+    details.style.display = "block";
+
+}
+
+function filterData() {
+
+    const field = searchField.value;
+
+    const keyword = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    filteredData = keyword
+        ? facultyData.filter(row =>
+            String(row[field]).toLowerCase().includes(keyword))
+        : [...facultyData];
+
+    renderTable();
+
+    document.getElementById("details").style.display = "none";
+
+    document.getElementById("status").textContent =
+        "Showing " + filteredData.length + " of " +
+        facultyData.length + " examination records";
+
+}
+
+function sortTable(column) {
+
+    filteredData.sort((a, b) =>
+        String(a[column]).localeCompare(String(b[column]))
+    );
+
+    renderTable();
+
+}
+
+function resetSearch() {
+
+    document.getElementById("searchInput").value = "";
+
+    filteredData = [...facultyData];
+
+    document.getElementById("details").style.display = "none";
+
+    document.getElementById("status").textContent =
+        "Total Examination Records: " + facultyData.length;
+
+    renderTable();
+
+}
+
+initializeTable();
+
+</script>
+
+</body>
+</html>
